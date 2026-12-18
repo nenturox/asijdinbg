@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Workshops</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Open Sans", Roboto, -apple-system, "Segoe UI", Arial, sans-serif; color: #1f2937; background: #f3f5f7; line-height: 1.55; }
+  .hero { background: linear-gradient(135deg, #0f766e, #14b8a6 65%, #99f6e4); color: #fff; padding: 40px 22px 36px; text-align: center; }
+  .hero img { max-width: 160px; max-height: 110px; margin-bottom: 14px; }
+  .hero h1 { font-size: 28px; margin: 0 0 8px; }
+  .hero p { margin: 0 auto; max-width: 460px; opacity: .95; white-space: pre-line; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 4px 14px 40px; }
+  h2 { font-size: 21px; margin: 26px 4px 6px; }
+  .lead { color: #4b5563; margin: 0 4px 14px; font-size: 15px; }
+  .info { text-align: center; color: #6b7280; font-size: 14px; padding: 30px 10px; }
+  .offline { background: #fff4e5; color: #8a4b00; font-size: 13px; padding: 8px 14px; border-radius: 10px; margin: 14px 0 0; }
+  .ws { background: #fff; border-radius: 14px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
+  .ws > summary { list-style: none; cursor: pointer; padding: 16px 48px 16px 16px; position: relative; }
+  .ws > summary::-webkit-details-marker { display: none; }
+  .ws > summary::after { content: "\203A"; position: absolute; right: 18px; top: 18px; font-size: 28px; line-height: 1; color: #0f766e; transition: transform .2s; }
+  .ws[open] > summary::after { transform: rotate(90deg); }
+  .date { font-size: 13px; color: #0f766e; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .title { font-size: 18px; font-weight: 700; margin: 2px 0 4px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #e6f4f1; color: #0f766e; }
+  .tag.few { background: #fff4e5; color: #b54708; }
+  .tag.full { background: #fde8e8; color: #b42318; }
+  .body { padding: 0 16px 18px; border-top: 1px solid #eef0f2; }
+  .body p { margin: 14px 0; font-size: 15px; white-space: pre-line; }
+  .meta { font-size: 14px; color: #4b5563; }
+  h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: #0f766e; margin: 18px 0 2px; }
+  .faq { border-bottom: 1px solid #e5e7eb; }
+  .faq > summary { list-style: none; cursor: pointer; padding: 13px 34px 13px 0; font-weight: 600; font-size: 15px; position: relative; }
+  .faq > summary::-webkit-details-marker { display: none; }
+  .faq > summary::after { content: "+"; position: absolute; right: 4px; top: 9px; font-size: 22px; font-weight: 400; color: #0f766e; transition: transform .2s; }
+  .faq[open] > summary::after { transform: rotate(45deg); }
+  .a { padding: 0 0 14px; color: #374151; font-size: 14.5px; white-space: pre-line; }
+  .btn { display: block; text-align: center; background: #0f766e; color: #fff; text-decoration: none; font-weight: 600; font-size: 16px; padding: 14px; border-radius: 12px; margin-top: 18px; }
+  .btn.light { display: inline-block; background: #fff; color: #0f766e; border: 2px solid #0f766e; padding: 11px 24px; margin: 0; }
+  .general { background: #fff; border-radius: 14px; padding: 4px 16px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .contact { background: #e6f4f1; border-radius: 16px; padding: 24px 20px; text-align: center; margin-top: 28px; }
+  .contact p { margin: 0 0 14px; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: #0f766e; animation: b 1s infinite alternate; }
+  .dot:nth-child(2) { animation-delay: .2s; } .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes b { from { opacity: .2; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <img id="logo" src="logo.png" alt="" onerror="this.style.display='none'">
+  <h1 id="titel">Workshops</h1>
+  <p id="text"></p>
+</div>
+<div class="wrap" id="app">
+  <div class="info"><span class="dot"></span><span class="dot"></span><span class="dot"></span><br>Workshops werden geladen …</div>
+</div>
+
+<script>
+// ===== EINSTELLUNG: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) =====
+var API = 'https://script.google.com/macros/s/AKfycbzzwadmHS_fdIPONMTAGXHfg2gBhjKtXINZlO5XwJyJ5-5x0TPxQXKGH2m8odk26_YmdQ/exec';
+// ============================================================================================
+
+var KEY = 'workshops_daten_v1';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+  });
+}
+function faqHtml(list) {
+  return list.map(function (x) {
+    return '<details class="faq"><summary>' + esc(x.q) + '</summary><div class="a">' + esc(x.a) + '</div></details>';
+  }).join('');
+}
+
+function render(d, offline) {
+  document.getElementById('titel').textContent = d.titel || 'Workshops';
+  document.getElementById('text').textContent = d.text || '';
+  document.title = d.titel || 'Workshops';
+
+  var h = '';
+  if (offline) h += '<div class="offline">Keine Verbindung – du siehst den Stand vom ' + esc(d.stand) + '.</div>';
+  h += '<h2>Kommende Workshops</h2><p class="lead">Tippe auf einen Workshop für alle Infos und Antworten auf die häufigsten Fragen.</p>';
+  if (!d.workshops.length) h += '<p class="lead">Im Moment sind keine Termine ausgeschrieben.</p>';
+  d.workshops.forEach(function (w) {
+    var tags = (w.paar ? '<span class="tag">Paar-Workshop</span>' : '') +
+      (w.platz === 'voll' ? '<span class="tag full">Ausgebucht · Warteliste möglich</span>' :
+       w.platz === 'wenig' ? '<span class="tag few">Nur noch wenige Plätze</span>' : '');
+    h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div><div class="title">' + esc(w.titel) + '</div>' +
+      (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' +
+      (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
+      (w.ort ? '<div class="meta">📍 ' + esc(w.ort) + '</div>' : '') +
+      (w.faq.length ? '<h4>Fragen zu diesem Workshop</h4>' + faqHtml(w.faq) : '') +
+      (w.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(w.link) + '">' +
+        (w.platz === 'voll' ? 'Auf die Warteliste setzen' : 'Für diesen Workshop anmelden') + '</a>' : '') +
+      '</div></details>';
+  });
+  if (d.faq.length) {
+    h += '<h2>Allgemeine Fragen</h2><p class="lead">Hier findest du die Fragen, die ich schon oft beantwortet habe. Vielleicht ist deine ja auch dabei.</p>' +
+      '<div class="general">' + faqHtml(d.faq) + '</div>';
+  }
+  if (d.mail) {
+    h += '<div class="contact"><p><b>Deine Frage war nicht dabei?</b><br>Schreib mir einfach eine Mail, ich antworte dir persönlich.</p>' +
+      '<a class="btn light" href="mailto:' + esc(d.mail) + '">Mail schreiben</a></div>';
+  }
+
+  // geöffnete Workshops/Fragen beim Neuzeichnen offen lassen
+  var open = [].map.call(document.querySelectorAll('details[open] > summary'), function (s) { return s.textContent; });
+  document.getElementById('app').innerHTML = h;
+  [].forEach.call(document.querySelectorAll('details > summary'), function (s) {
+    if (open.indexOf(s.textContent) >= 0) s.parentNode.open = true;
+  });
+}
+
+// 1. letzten Stand sofort zeigen
+var alt = null;
+try { alt = localStorage.getItem(KEY); } catch (e) {}
+if (alt) { try { render(JSON.parse(alt), false); } catch (e) { alt = null; } }
+
+// 2. frisch laden und nur neu zeichnen, wenn sich etwas geändert hat
+fetch(API + '?daten=seite')
+  .then(function (r) { return r.text(); })
+  .then(function (t) {
+    var d = JSON.parse(t);
+    var vergleich = function (x) { var o = JSON.parse(x); delete o.stand; return JSON.stringify(o); };
+    if (!alt || vergleich(alt) !== vergleich(t)) render(d, false);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+  })
+  .catch(function () {
+    if (alt) render(JSON.parse(alt), true);
+    else document.getElementById('app').innerHTML = '<div class="info">Die Workshops konnten gerade nicht geladen werden. Bitte später nochmal versuchen.</div>';
+  });
+</script>
+</body>
+</html>
