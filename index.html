@@ -43,6 +43,8 @@
   .general { background: #fff; border-radius: 14px; padding: 4px 16px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .contact { background: #e6f4f1; border-radius: 16px; padding: 24px 20px; text-align: center; margin-top: 28px; }
   .contact p { margin: 0 0 14px; }
+  .foot { text-align: center; font-size: 13px; color: #6b7280; padding: 26px 10px 10px; }
+  .foot a { color: #0f766e; text-decoration: none; margin: 0 10px; }
   .dot { display: inline-block; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: #0f766e; animation: b 1s infinite alternate; }
   .dot:nth-child(2) { animation-delay: .2s; } .dot:nth-child(3) { animation-delay: .4s; }
   @keyframes b { from { opacity: .2; } to { opacity: 1; } }
@@ -57,6 +59,7 @@
 <div class="wrap" id="app">
   <div class="info"><span class="dot"></span><span class="dot"></span><span class="dot"></span><br>Workshops werden geladen …</div>
 </div>
+<div class="foot"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
 
 <script>
 // ===== EINSTELLUNG: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) =====
@@ -86,9 +89,13 @@ function render(d, offline) {
   h += '<h2>Kommende Workshops</h2><p class="lead">Tippe auf einen Workshop für alle Infos und Antworten auf die häufigsten Fragen.</p>';
   if (!d.workshops.length) h += '<p class="lead">Im Moment sind keine Termine ausgeschrieben.</p>';
   d.workshops.forEach(function (w) {
+    var VOLL = {Frau: 'Frauenplätze voll', Mann: 'Männerplätze voll', Divers: 'Divers-Plätze voll'};
     var tags = (w.paar ? '<span class="tag">Paar-Workshop</span>' : '') +
       (w.platz === 'voll' ? '<span class="tag full">Ausgebucht · Warteliste möglich</span>' :
-       w.platz === 'wenig' ? '<span class="tag few">Nur noch wenige Plätze</span>' : '');
+       w.platz === 'wenig' ? '<span class="tag few">Nur noch wenige Plätze</span>' : '') +
+      (w.platz !== 'voll' && w.voll ? w.voll.map(function (g) {
+        return VOLL[g] ? '<span class="tag full">' + VOLL[g] + ' · Warteliste möglich</span>' : '';
+      }).join('') : '');
     h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div><div class="title">' + esc(w.titel) + '</div>' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' +
       (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
