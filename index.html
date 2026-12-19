@@ -31,6 +31,7 @@
   .body { padding: 0 16px 18px; border-top: 1px solid #eef0f2; }
   .body p { margin: 14px 0; font-size: 15px; white-space: pre-line; }
   .meta { font-size: 14px; color: #4b5563; }
+  .meta a { color: #0f766e; }
   h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: #0f766e; margin: 18px 0 2px; }
   .faq { border-bottom: 1px solid #e5e7eb; }
   .faq > summary { list-style: none; cursor: pointer; padding: 13px 34px 13px 0; font-weight: 600; font-size: 15px; position: relative; }
@@ -99,7 +100,9 @@ function render(d, offline) {
     h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div><div class="title">' + esc(w.titel) + '</div>' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' +
       (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
-      (w.ort ? '<div class="meta">📍 ' + esc(w.ort) + '</div>' : '') +
+      (w.ort ? '<div class="meta">📍 <b>' + esc(w.ort) + '</b>' + (w.adresse ? '<br>' + esc(w.adresse) : '') +
+        (w.hinweis ? '<br>' + esc(w.hinweis) : '') +
+        (w.maps && /^https:\/\/www\.google\.com\/maps\//.test(w.maps) ? '<br><a href="' + esc(w.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : '') + '</div>' : '') +
       (w.faq.length ? '<h4>Fragen zu diesem Workshop</h4>' + faqHtml(w.faq) : '') +
       (w.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(w.link) + '">' +
         (w.platz === 'voll' ? 'Auf die Warteliste setzen' : 'Für diesen Workshop anmelden') + '</a>' : '') +
