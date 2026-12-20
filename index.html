@@ -102,9 +102,12 @@ function render(d, offline) {
       (!w.zu && w.platz !== 'voll' && w.voll ? w.voll.map(function (g) {
         return VOLL[g] ? '<span class="tag full">' + VOLL[g] + ' · Warteliste möglich</span>' : '';
       }).join('') : '');
+    // Neu: kurz nur 1. und letzter Tag, aufgeklappt alle Termine. Ältere Daten (ohne "termine") wie bisher.
+    var termine = w.termine || [];
     h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div>' +
-      tage.map(function (t) { return '<div class="date more">+ ' + esc(t.datum) + '</div>'; }).join('') + '<div class="title">' + esc(w.titel) + '</div>' +
+      (termine.length ? '' : tage.map(function (t) { return '<div class="date more">+ ' + esc(t.datum) + '</div>'; }).join('')) + '<div class="title">' + esc(w.titel) + '</div>' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' +
+      (termine.length ? '<div class="meta termine">🗓 <b>Termine</b>' + termine.map(function (t) { return '<br>' + esc(t); }).join('') + '</div>' : '') +
       (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
       (w.ort ? '<div class="meta">📍 <b>' + esc(w.ort) + '</b>' + (w.adresse ? '<br>' + esc(w.adresse) : '') +
         (w.hinweis ? '<br>' + esc(w.hinweis) : '') +
