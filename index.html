@@ -29,6 +29,8 @@
   .tag { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #e6f4f1; color: #0f766e; }
   .tag.few { background: #fff4e5; color: #b54708; }
   .tag.full { background: #fde8e8; color: #b42318; }
+  .tag.zu { background: #eceff3; color: #4b5563; }
+  .date.more { margin-top: 2px; }
   .body { padding: 0 16px 18px; border-top: 1px solid #eef0f2; }
   .body p { margin: 14px 0; font-size: 15px; white-space: pre-line; }
   .meta { font-size: 14px; color: #4b5563; }
@@ -92,19 +94,27 @@ function render(d, offline) {
   if (!d.workshops.length) h += '<p class="lead">Im Moment sind keine Termine ausgeschrieben.</p>';
   d.workshops.forEach(function (w) {
     var VOLL = {Frau: 'Frauenplätze voll', Mann: 'Männerplätze voll', Divers: 'Divers-Plätze voll'};
+    var tage = w.tage || [];
     var tags = (w.paar ? '<span class="tag">Paar-Workshop</span>' : '') +
-      (w.platz === 'voll' ? '<span class="tag full">Ausgebucht · Warteliste möglich</span>' :
+      (tage.length ? '<span class="tag">' + (tage.length + 1) + ' Tage</span>' : '') +
+      (w.zu ? '<span class="tag zu">Anmeldung geschlossen</span>' : w.platz === 'voll' ? '<span class="tag full">Ausgebucht · Warteliste möglich</span>' :
        w.platz === 'wenig' ? '<span class="tag few">Nur noch wenige Plätze</span>' : '') +
-      (w.platz !== 'voll' && w.voll ? w.voll.map(function (g) {
+      (!w.zu && w.platz !== 'voll' && w.voll ? w.voll.map(function (g) {
         return VOLL[g] ? '<span class="tag full">' + VOLL[g] + ' · Warteliste möglich</span>' : '';
       }).join('') : '');
-    h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div><div class="title">' + esc(w.titel) + '</div>' +
+    h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div>' +
+      tage.map(function (t) { return '<div class="date more">+ ' + esc(t.datum) + '</div>'; }).join('') + '<div class="title">' + esc(w.titel) + '</div>' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' +
       (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
       (w.ort ? '<div class="meta">📍 <b>' + esc(w.ort) + '</b>' + (w.adresse ? '<br>' + esc(w.adresse) : '') +
         (w.hinweis ? '<br>' + esc(w.hinweis) : '') +
         (w.maps && /^https:\/\/www\.google\.com\/maps\//.test(w.maps) ? '<br><a href="' + esc(w.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : '') + '</div>' : '') +
+      tage.filter(function (t) { return t.ort; }).map(function (t) {
+        return '<div class="meta">📍 ' + esc(t.datum) + ': <b>' + esc(t.ort) + '</b>' + (t.adresse ? '<br>' + esc(t.adresse) : '') +
+          (t.maps && /^https:\/\/www\.google\.com\/maps\//.test(t.maps) ? '<br><a href="' + esc(t.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : '') + '</div>';
+      }).join('') +
       (w.faq.length ? '<h4>Fragen zu diesem Workshop</h4>' + faqHtml(w.faq) : '') +
+      (w.zu ? '<p class="meta"><b>Die Anmeldung ist geschlossen.</b></p>' : '') +
       (w.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(w.link) + '">' +
         (w.platz === 'voll' ? 'Auf die Warteliste setzen' : 'Für diesen Workshop anmelden') + '</a>' : '') +
       '</div></details>';
