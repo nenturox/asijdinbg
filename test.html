@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fr6VG9MtVHFReg7x7pFRRtmozDtEzxf/2dCQbsu1/5w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-znavZODLHIlqrJkmbLyIR+nRt42DfjJBKhTaAeSNhrU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -31,16 +31,16 @@
   .ws[open] .body { border-top: 1px solid #14b8a6; }
   /* Entwurf 3 (22.12.): Termine + Ort oben in einem Kasten, FAQ als eigener Kasten */
   .kopfzeit { white-space: nowrap; }
-  .info, .wsfaq { background: #f5f6f7; border-radius: 12px; padding: 4px 14px; margin-top: 16px; text-align: left; }
-  .info h5, .wsfaq h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #0f766e; margin: 10px 0 2px; }
+  .wsinfo, .wsfaq { background: #f5f6f7; border-radius: 12px; padding: 4px 14px; margin-top: 16px; }
+  .wsinfo h5, .wsfaq h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #0f766e; margin: 10px 0 2px; }
   .tagz { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #e3e6e9; font-size: 14.5px; }
-  .info h5 + .tagz { border-top: 0; }
+  .wsinfo h5 + .tagz { border-top: 0; }
   .tagz .z { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tagz .p { display: block; font-size: 12.5px; color: #6b7280; }
   .ort { padding: 4px 0 10px; font-size: 14.5px; color: #374151; }
   .ort + .ort { border-top: 1px solid #e3e6e9; padding-top: 8px; }
   .ort a { color: #0f766e; }
-  .info + p { margin-top: 22px; }
+  .wsinfo + p { margin-top: 22px; }
   .wsfaq { margin-top: 24px; padding-bottom: 2px; }
   .wsfaq h5 { font-size: 15px; text-transform: none; letter-spacing: 0; margin: 12px 0 4px; }
   .wsfaq .faq:last-child { border-bottom: 0; }
@@ -142,7 +142,7 @@ function render(d, offline) {
     var kopf, info;
     if (w.plan && w.kopf) {   // Entwurf 3
       kopf = '<div class="date">' + esc(w.kopf.datum) + (w.kopf.zeit ? ' <span class="kopfzeit">· ' + esc(w.kopf.zeit) + '</span>' : '') + '</div>';
-      info = '<div class="info"><h5>🗓 ' + (w.plan.length > 1 ? 'Termine' : 'Termin') + '</h5>' + w.plan.map(function (t) {
+      info = '<div class="wsinfo"><h5>🗓 ' + (w.plan.length > 1 ? 'Termine' : 'Termin') + '</h5>' + w.plan.map(function (t) {
           return '<div class="tagz"><span>' + esc(t.tag) + '</span><span class="z">' + esc(t.zeit || '') +
             (t.pause ? '<span class="p">Pause ' + esc(t.pause) + '</span>' : '') + '</span></div>';
         }).join('') +
