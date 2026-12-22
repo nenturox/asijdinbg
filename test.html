@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fVPqLVn1uCjPjKJOwaLQHi5l4iz9RERH2n7yOsP/BvQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KaiUBaOJi1GY3nQsHid3Lltum2mBb2+u1DEKKMcY7Fg='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -35,6 +35,7 @@
   .wsinfo h5, .wsfaq h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #0f766e; margin: 8px 0 0; }
   .tagz { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #e3e6e9; }
   .wsinfo h5 + .tagz { border-top: 0; }
+  .wsinfo > h5, .wsfaq > h5 { padding-bottom: 6px; border-bottom: 1px solid #d5dade; }
   .tagz .z { flex: none; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tagz .p { display: block; font-size: 12px; color: #6b7280; }
   @media (min-width: 560px) { .tagz .p { display: inline; margin-left: 10px; } }
@@ -146,13 +147,15 @@ function render(d, offline) {
     };
     var ortZeile = function (o, vor) {
       var z2 = [o.hinweis ? esc(o.hinweis) : '', o.maps && MAPS.test(o.maps) ? '<a href="' + esc(o.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : ''].filter(String);
-      return '<div class="ortz"><h5>📍 Ort</h5><div>' + (vor ? esc(vor) + ': ' : '') + '<b>' + esc(o.ort) + '</b>' + (o.adresse ? ', ' + esc(o.adresse) : '') +
-        (z2.length ? '<br>' + z2.join(' · ') : '') + '</div></div>';
+      var adr = String(o.adresse || ''), m = adr.match(/^(.+?),\s*(\d{4,5}\s+\S.*)$/);   // Straße / PLZ Ort
+      return '<div class="ortz"><h5>📍 Ort</h5><div>' + (vor ? esc(vor) + ':<br>' : '') + '<b>' + esc(o.ort) + '</b>' +
+        (adr ? '<br>' + (m ? esc(m[1]) + '<br>' + esc(m[2]) : esc(adr)) : '') +
+        (z2.length ? '<br>' + z2.join('<br>') : '') + '</div></div>';
     };
     var kopf, info;
     if (w.plan && w.kopf) {   // Entwurf 3
       kopf = '<div class="date">' + esc(w.kopf.datum) + (w.kopf.zeit ? ' <span class="kopfzeit">· ' + esc(w.kopf.zeit) + '</span>' : '') + '</div>';
-      info = '<div class="wsinfo"><h5>🗓 ' + (w.plan.length > 1 ? 'Workshop-Tage' : 'Workshop-Tag') + '</h5>' + w.plan.map(function (t) {
+      info = '<div class="wsinfo"><h5>' + (w.plan.length > 1 ? 'Workshop-Tage' : 'Workshop-Tag') + '</h5>' + w.plan.map(function (t) {
           return '<div class="tagz"><span>' + esc(t.tag) + '</span><span class="z">' + esc(t.zeit || '') +
             (t.pause ? '<span class="p">Pause ' + esc(t.pause) + '</span>' : '') + '</span></div>';
         }).join('') +
@@ -166,7 +169,7 @@ function render(d, offline) {
     }
     h += '<details class="ws"><summary>' + kopf + '<div class="title">' + esc(w.titel) + '</div>' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' + info +
-      (w.faq.length ? '<div class="wsfaq"><h5>❓ Häufige Fragen zum Workshop</h5>' + faqHtml(w.faq) + '</div>' : '') +
+      (w.faq.length ? '<div class="wsfaq"><h5>Häufige Fragen zum Workshop</h5>' + faqHtml(w.faq) + '</div>' : '') +
       (w.zu ? '<div class="btn zu" aria-disabled="true">🔒 Anmeldung geschlossen</div>' : '') +
       (w.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(w.link) + '">' +
         (w.platz === 'voll' ? 'Auf die Warteliste setzen' : 'Für diesen Workshop anmelden') + '</a>' : '') +
