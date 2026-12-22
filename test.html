@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-duU4n5GdNdiTCv2lsj3DUIDmPvJOTcwaFwu6na9GsQA='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -57,7 +58,7 @@
 <body>
 <div style="background:#b91c1c;color:#fff;text-align:center;font-weight:700;padding:10px 12px;font-size:15px">TESTSEITE – nur zum Ausprobieren, Daten aus der Testkopie. Anmeldungen hier sind keine echten Anmeldungen.</div>
 <div class="hero">
-  <img id="logo" src="logo.png" alt="" onload="this.parentNode.classList.add('haslogo')" onerror="this.style.display='none'">
+  <img id="logo" src="logo.png" alt="">
   <h1 id="titel">Workshops</h1>
   <p id="text"></p>
 </div>
@@ -70,6 +71,15 @@
 // ===== EINSTELLUNG: hier die Web-App-Adresse aus Apps Script eintragen (endet auf /exec) =====
 var API = 'https://script.google.com/macros/s/AKfycbxaVoxJ8Z1BD14_Eto3cBglOWde-H-y5qbJFoQflem6RNDbULy2EHjSzArkLkmYAzvH/exec';   // TESTKOPIE „Usher Test“ (Bereitstellung „Anmeldung TEST“)
 // ============================================================================================
+
+// Logo: ohne Inline-Handler (wegen Content-Security-Policy)
+(function () {
+  var img = document.getElementById('logo');
+  var ok = function () { img.parentNode.classList.add('haslogo'); };
+  var weg = function () { img.style.display = 'none'; };
+  if (img.complete) { if (img.naturalWidth) ok(); else weg(); }
+  img.addEventListener('load', ok); img.addEventListener('error', weg);
+})();
 
 var KEY = 'workshops_daten_TEST_v1';   // eigener Speicher, damit sich Test und echte Seite nicht mischen
 
