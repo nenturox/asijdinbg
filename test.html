@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CPrPmlGTZEKxy1gFJnA4xFJY2Qkx8c5mrnav3E+gUvY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fVPqLVn1uCjPjKJOwaLQHi5l4iz9RERH2n7yOsP/BvQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -48,6 +48,7 @@
   .wsfaq .faq > summary::after { top: 5px; }
   .wsfaq .a { padding-bottom: 10px; font-size: 14px; }
   .wsfaq .faq:last-child { border-bottom: 0; }
+  .btn.zu { background: #f3f4f6; color: #4b5563; border: 2px solid #9ca3af; padding: 12px; cursor: default; user-select: none; }
   .date { font-size: 13px; color: #0f766e; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
   .title { font-size: 18px; font-weight: 700; margin: 2px 0 4px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -166,7 +167,7 @@ function render(d, offline) {
     h += '<details class="ws"><summary>' + kopf + '<div class="title">' + esc(w.titel) + '</div>' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' + info +
       (w.faq.length ? '<div class="wsfaq"><h5>❓ Häufige Fragen zum Workshop</h5>' + faqHtml(w.faq) + '</div>' : '') +
-      (w.zu ? '<p class="meta"><b>Die Anmeldung ist geschlossen.</b></p>' : '') +
+      (w.zu ? '<div class="btn zu" aria-disabled="true">🔒 Anmeldung geschlossen</div>' : '') +
       (w.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(w.link) + '">' +
         (w.platz === 'voll' ? 'Auf die Warteliste setzen' : 'Für diesen Workshop anmelden') + '</a>' : '') +
       '</div></details>';
