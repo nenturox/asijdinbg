@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nhvgSneehPePpmqgSSgsgc3xB7lyVA4Yr8V49MJ5ZBI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fr6VG9MtVHFReg7x7pFRRtmozDtEzxf/2dCQbsu1/5w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -29,6 +29,21 @@
   .ws { border: 1px solid #a7ddd3; border-left: 5px solid #14b8a6; box-shadow: 0 3px 10px rgba(15,118,110,.12); margin: 16px 0; }
   .ws[open] { border: 2px solid #14b8a6; border-left-width: 5px; box-shadow: 0 6px 18px rgba(15,118,110,.20); }
   .ws[open] .body { border-top: 1px solid #14b8a6; }
+  /* Entwurf 3 (22.12.): Termine + Ort oben in einem Kasten, FAQ als eigener Kasten */
+  .kopfzeit { white-space: nowrap; }
+  .info, .wsfaq { background: #f5f6f7; border-radius: 12px; padding: 4px 14px; margin-top: 16px; }
+  .info h5, .wsfaq h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #0f766e; margin: 10px 0 2px; }
+  .tagz { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #e3e6e9; font-size: 14.5px; }
+  .info h5 + .tagz { border-top: 0; }
+  .tagz .z { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tagz .p { display: block; font-size: 12.5px; color: #6b7280; }
+  .ort { padding: 4px 0 10px; font-size: 14.5px; color: #374151; }
+  .ort + .ort { border-top: 1px solid #e3e6e9; padding-top: 8px; }
+  .ort a { color: #0f766e; }
+  .info + p { margin-top: 22px; }
+  .wsfaq { margin-top: 24px; padding-bottom: 2px; }
+  .wsfaq h5 { font-size: 15px; text-transform: none; letter-spacing: 0; margin: 12px 0 4px; }
+  .wsfaq .faq:last-child { border-bottom: 0; }
   .date { font-size: 13px; color: #0f766e; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
   .title { font-size: 18px; font-weight: 700; margin: 2px 0 4px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -118,22 +133,31 @@ function render(d, offline) {
       (!w.zu && w.platz !== 'voll' && w.voll ? w.voll.map(function (g) {
         return VOLL[g] ? '<span class="tag full">' + VOLL[g] + ' · Warteliste möglich</span>' : '';
       }).join('') : '');
-    // Neu: kurz nur 1. und letzter Tag, aufgeklappt alle Termine. Ältere Daten (ohne "termine") wie bisher.
-    var termine = w.termine || [];
-    h += '<details class="ws"><summary><div class="date">' + esc(w.datum) + '</div>' +
-      (termine.length ? '' : tage.map(function (t) { return '<div class="date more">+ ' + esc(t.datum) + '</div>'; }).join('')) + '<div class="title">' + esc(w.titel) + '</div>' +
-      (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' +
-      (termine.length ? '<div class="meta termine">🗓 <b>Termine</b>' + termine.map(function (t) { return '<br>' + esc(t); }).join('') + '</div>' : '') +
-      (w.pause ? '<div class="meta">☕ ' + esc(w.pause) + '</div>' : '') +
-      (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
-      (w.ort ? '<div class="meta">📍 <b>' + esc(w.ort) + '</b>' + (w.adresse ? '<br>' + esc(w.adresse) : '') +
-        (w.hinweis ? '<br>' + esc(w.hinweis) : '') +
-        (w.maps && /^https:\/\/www\.google\.com\/maps\//.test(w.maps) ? '<br><a href="' + esc(w.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : '') + '</div>' : '') +
-      tage.filter(function (t) { return t.ort; }).map(function (t) {
-        return '<div class="meta">📍 ' + esc(t.datum) + ': <b>' + esc(t.ort) + '</b>' + (t.adresse ? '<br>' + esc(t.adresse) : '') +
-          (t.maps && /^https:\/\/www\.google\.com\/maps\//.test(t.maps) ? '<br><a href="' + esc(t.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : '') + '</div>';
-      }).join('') +
-      (w.faq.length ? '<h4>Fragen zu diesem Workshop</h4>' + faqHtml(w.faq) : '') +
+    var MAPS = /^https:\/\/www\.google\.com\/maps\//;
+    var ortHtml = function (o, vor) {
+      return '<div class="ort">' + (vor ? esc(vor) + ': ' : '') + '<b>' + esc(o.ort) + '</b>' + (o.adresse ? '<br>' + esc(o.adresse) : '') +
+        (o.hinweis ? '<br>' + esc(o.hinweis) : '') +
+        (o.maps && MAPS.test(o.maps) ? '<br><a href="' + esc(o.maps) + '" target="_blank" rel="noopener">In Google Maps öffnen</a>' : '') + '</div>';
+    };
+    var kopf, info;
+    if (w.plan && w.kopf) {   // Entwurf 3
+      kopf = '<div class="date">' + esc(w.kopf.datum) + (w.kopf.zeit ? ' <span class="kopfzeit">· ' + esc(w.kopf.zeit) + '</span>' : '') + '</div>';
+      info = '<div class="info"><h5>🗓 ' + (w.plan.length > 1 ? 'Termine' : 'Termin') + '</h5>' + w.plan.map(function (t) {
+          return '<div class="tagz"><span>' + esc(t.tag) + '</span><span class="z">' + esc(t.zeit || '') +
+            (t.pause ? '<span class="p">Pause ' + esc(t.pause) + '</span>' : '') + '</span></div>';
+        }).join('') +
+        (w.ort || tage.some(function (t) { return t.ort; }) ? '<h5>📍 Ort</h5>' : '') +
+        (w.ort ? ortHtml(w, '') : '') +
+        tage.filter(function (t) { return t.ort; }).map(function (t) { return ortHtml(t, t.datum); }).join('') + '</div>' +
+        (w.text ? '<p>' + esc(w.text) + '</p>' : '');
+    } else {   // ältere Daten
+      kopf = '<div class="date">' + esc(w.datum) + '</div>' + tage.map(function (t) { return '<div class="date more">+ ' + esc(t.datum) + '</div>'; }).join('');
+      info = (w.pause ? '<div class="meta">☕ ' + esc(w.pause) + '</div>' : '') + (w.text ? '<p>' + esc(w.text) + '</p>' : '') +
+        (w.ort ? '<div class="meta">📍 ' + ortHtml(w, '') + '</div>' : '');
+    }
+    h += '<details class="ws"><summary>' + kopf + '<div class="title">' + esc(w.titel) + '</div>' +
+      (tags ? '<div class="tags">' + tags + '</div>' : '') + '</summary><div class="body">' + info +
+      (w.faq.length ? '<div class="wsfaq"><h5>❓ Häufige Fragen zum Workshop</h5>' + faqHtml(w.faq) + '</div>' : '') +
       (w.zu ? '<p class="meta"><b>Die Anmeldung ist geschlossen.</b></p>' : '') +
       (w.link ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(w.link) + '">' +
         (w.platz === 'voll' ? 'Auf die Warteliste setzen' : 'Für diesen Workshop anmelden') + '</a>' : '') +
