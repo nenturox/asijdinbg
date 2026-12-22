@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ETeBB86HPQWm3SILHQqiWoBCcAjKjIi01Z35Q/WkJPE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jl/+myENzB2ce6r4vog/QbVfls6ayflj7Nk1p47CV3s='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -140,6 +140,9 @@ function render(d, offline) {
        w.platz === 'wenig' ? '<span class="tag few">Nur noch wenige Plätze</span>' : '') +
       (!w.zu && w.platz !== 'voll' && w.voll ? w.voll.map(function (g) {
         return VOLL[g] ? '<span class="tag full">' + VOLL[g] + ' · Warteliste möglich</span>' : '';
+      }).join('') : '') +
+      (!w.zu && w.platz !== 'voll' && w.ausgleich ? w.ausgleich.map(function (g) {
+        return g === 'Frau' || g === 'Mann' ? '<span class="tag few">' + (g === 'Frau' ? 'Frauen' : 'Männer') + ': im Moment Warteliste (ausgewogenes Verhältnis)</span>' : '';
       }).join('') : '');
     var MAPS = /^https:\/\/www\.google\.com\/maps\//;
     var ortHtml = function (o, vor) {
