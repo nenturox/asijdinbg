@@ -25,13 +25,10 @@
   .ws > summary::-webkit-details-marker { display: none; }
   .ws > summary::after { content: "\203A"; position: absolute; right: 18px; top: 18px; font-size: 28px; line-height: 1; color: #0f766e; transition: transform .2s; }
   .ws[open] > summary::after { transform: rotate(90deg); }
-  /* Entwurf 22.12.: Workshops als eigene Blöcke (Rahmen + Schatten), Titelzeile pastelltürkis, offener Block kräftiger */
-  .ws { border: 1px solid #a7ddd3; box-shadow: 0 3px 10px rgba(15,118,110,.12); margin: 16px 0; }
-  .ws > summary { background: #ecf8f5; }
-  .ws[open] { border: 2px solid #14b8a6; box-shadow: 0 6px 18px rgba(15,118,110,.20); }
-  .ws[open] > summary { background: #d7f1ec; }
-  .ws > summary .tag:not(.few):not(.full):not(.zu) { background: #fff; }
-  .ws .body { border-top: 1px solid #b9e4dc; }
+  /* Entwurf 2 (22.12.): Titelzeile weiß, links ein türkiser Streifen; Rahmen + Schatten beim Aufklappen wie Entwurf 1 */
+  .ws { border: 1px solid #a7ddd3; border-left: 5px solid #14b8a6; box-shadow: 0 3px 10px rgba(15,118,110,.12); margin: 16px 0; }
+  .ws[open] { border: 2px solid #14b8a6; border-left-width: 5px; box-shadow: 0 6px 18px rgba(15,118,110,.20); }
+  .ws[open] .body { border-top: 1px solid #14b8a6; }
   .date { font-size: 13px; color: #0f766e; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
   .title { font-size: 18px; font-weight: 700; margin: 2px 0 4px; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
