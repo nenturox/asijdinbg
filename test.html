@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KaiUBaOJi1GY3nQsHid3Lltum2mBb2+u1DEKKMcY7Fg='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1pE3haMBsMChmtD5RK7VQFwwH4/oJ8MLbvAHNMLlsb8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -133,6 +133,7 @@ function render(d, offline) {
     var VOLL = {Frau: 'Frauenplätze voll', Mann: 'Männerplätze voll', Divers: 'Divers-Plätze voll'};
     var tage = w.tage || [];
     var tags = (w.paar ? '<span class="tag">Paar-Workshop</span>' : '') +
+      (w.alter ? '<span class="tag">' + esc(w.alter) + '</span>' : '') +
       (tage.length ? '<span class="tag">' + (tage.length + 1) + ' Tage</span>' : '') +
       (w.zu ? '<span class="tag zu">Anmeldung geschlossen</span>' : w.platz === 'voll' ? '<span class="tag full">Ausgebucht · Warteliste möglich</span>' :
        w.platz === 'wenig' ? '<span class="tag few">Nur noch wenige Plätze</span>' : '') +
