@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <!-- Schutz: Nach JEDER Änderung am <script> muss der sha256-Wert neu berechnet werden (über den Text mit LF-Zeilenenden), sonst läuft die Seite nicht. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jl/+myENzB2ce6r4vog/QbVfls6ayflj7Nk1p47CV3s='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qHxZ7+Ejvl/H4ZGjV31JgsCJ/sIM1fhQR+a2oEPKApo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>TEST – Workshops</title>
 <style>
   * { box-sizing: border-box; }
@@ -181,7 +181,7 @@ function render(d, offline) {
       '</div></details>';
   });
   if (d.faq.length) {
-    h += '<h2>Allgemeine Fragen</h2><p class="lead">Hier findest du die Fragen, die ich schon oft beantwortet habe. Vielleicht ist deine ja auch dabei.</p>' +
+    h += '<h2 id="fragen">Allgemeine Fragen</h2><p class="lead">Hier findest du die Fragen, die ich schon oft beantwortet habe. Vielleicht ist deine ja auch dabei.</p>' +
       '<div class="general">' + faqHtml(d.faq) + '</div>';
   }
   if (d.mail) {
@@ -195,6 +195,15 @@ function render(d, offline) {
   [].forEach.call(document.querySelectorAll('details > summary'), function (s) {
     if (open.indexOf(s.textContent) >= 0) s.parentNode.open = true;
   });
+  zuFragen();
+}
+
+// Link …/#fragen (z. B. aus den Mails): einmal zu den allgemeinen Fragen springen, nicht bei jedem Neuzeichnen
+var gesprungen = false;
+function zuFragen() {
+  if (gesprungen || location.hash !== '#fragen') return;
+  var el = document.getElementById('fragen');
+  if (el) { gesprungen = true; el.scrollIntoView(); }
 }
 
 // 1. letzten Stand sofort zeigen
